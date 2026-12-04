@@ -65,6 +65,9 @@ class Cache:
                 (cell.key, len(places)),
             )
 
+    def count_places(self) -> int:
+        return int(self._db.execute("SELECT COUNT(*) FROM places").fetchone()[0])
+
     def all_places(self) -> list[Place]:
         rows = self._db.execute("SELECT data FROM places").fetchall()
         return [Place.model_validate_json(r[0]) for r in rows]
