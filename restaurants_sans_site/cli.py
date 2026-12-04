@@ -140,7 +140,9 @@ async def classify_all(places: list[Place], check_sites: bool, progress: Progres
     task = progress.add_task("Vérification des sites", total=len(to_check))
     sem = asyncio.Semaphore(SITE_CHECK_CONCURRENCY)
 
-    async with httpx.AsyncClient() as http:
+    # On teste si le site répond, pas sa sécurité : sans ça, une chaîne de certificats
+    # incomplète (que les navigateurs complètent) donnerait un faux SITE_MORT.
+    async with httpx.AsyncClient(verify=False) as http:
 
         async def check(i: int) -> None:
             place = result[i][0]
