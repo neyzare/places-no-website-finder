@@ -56,6 +56,10 @@ def is_saturated(count: int) -> bool:
     return count >= config.SATURATION
 
 
+def should_split(cell: Cell, count: int) -> bool:
+    return is_saturated(count) and side_m(cell) / 2 >= config.MIN_CELL_SIZE_M
+
+
 async def find_leaves(
     cells: list[Cell], count: Callable[[Cell], Awaitable[int]]
 ) -> dict[Cell, int]:
@@ -68,7 +72,7 @@ async def find_leaves(
 
     async def visit(cell: Cell) -> None:
         n = await count(cell)
-        if is_saturated(n) and side_m(cell) / 2 >= config.MIN_CELL_SIZE_M:
+        if should_split(cell, n):
             await asyncio.gather(*(visit(c) for c in subdivide(cell)))
         else:
             leaves[cell] = n
