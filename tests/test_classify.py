@@ -25,6 +25,8 @@ from restaurants_sans_site.models import SiteStatus as S
         ("https://bookings.zenchef.com/results?rid=1", S.PLATEFORME),
         ("https://chez-paul.business.site/", S.PLATEFORME),
         ("https://sites.google.com/view/chezpaul", S.PLATEFORME),
+        ("http://le-temps-au-temps.lafourchette.rest/", S.PLATEFORME),
+        ("https://www.link-ultra.com/chezpaul", S.RESEAU_SOCIAL),
         ("https://www.chezpaul.fr/", S.SITE_OK),
         ("chezpaul.fr", S.SITE_OK),
         ("HTTPS://WWW.CHEZPAUL.FR", S.SITE_OK),
