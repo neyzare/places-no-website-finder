@@ -53,6 +53,15 @@ def show_cost(label: str, requests: int) -> None:
     )
 
 
+def pending(leaves: dict[Cell, int], cache: Cache) -> dict[Cell, int]:
+    """Cellules finales non vides dont la passe 2 n'est pas encore en cache."""
+    return {c: n for c, n in leaves.items() if n > 0 and cache.get_count(c, "full") is None}
+
+
+def pending_requests(leaves: dict[Cell, int], cache: Cache) -> int:
+    return sum(pages_for(n) for n in pending(leaves, cache).values())
+
+
 def estimate(cells: list[Cell], cache: Cache) -> tuple[int, int]:
     """(requêtes facturées restantes estimées, cellules encore inconnues), sans appel API."""
     unknown = 0
@@ -66,8 +75,7 @@ def estimate(cells: list[Cell], cache: Cache) -> tuple[int, int]:
         return n
 
     leaves = asyncio.run(find_leaves(cells, cached_count))
-    known = sum(pages_for(n) for c, n in leaves.items() if cache.get_count(c, "full") is None)
-    return known + math.ceil(unknown * EST_BILLED_PER_CELL), unknown
+    return pending_requests(leaves, cache) + math.ceil(unknown * EST_BILLED_PER_CELL), unknown
 
 
 async def explore(
@@ -97,8 +105,8 @@ async def fetch(
     max_requests: int | None,
 ) -> int:
     """Passe 2 payante : cellules non vides pas encore en cache. Renvoie le nombre sauté."""
-    todo = {c: n for c, n in leaves.items() if n > 0 and cache.get_count(c, "full") is None}
-    show_cost("Passe 2", sum(pages_for(n) for n in todo.values()))
+    todo = pending(leaves, cache)
+    show_cost("Passe 2", pending_requests(leaves, cache))
     task = progress.add_task("Passe 2 payante : cellules", total=len(todo))
     planned = 0
     skipped = 0
@@ -175,8 +183,7 @@ async def run(
             leaves = await explore(cells, cache, client, progress)
             log.info("%d cellules finales après subdivision", len(leaves))
             if explore_only:
-                remaining, _ = estimate(cells, cache)
-                show_cost("Estimation exacte de la passe 2", remaining)
+                show_cost("Estimation exacte de la passe 2", pending_requests(leaves, cache))
                 return
             skipped = await fetch(leaves, cache, client, progress, max_requests)
             log.info("Requêtes facturées pendant ce run : %d", client.billed_requests)
