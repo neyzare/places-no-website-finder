@@ -87,3 +87,58 @@ def postal_codes(arrondissement: int) -> set[str]:
     if arrondissement == 16:
         codes.add("75116")
     return codes
+
+
+# Domaines comparés au nom d'hôte, sous-domaines inclus (m.facebook.com => facebook.com).
+SOCIAL_DOMAINS: frozenset[str] = frozenset(
+    {
+        "facebook.com",
+        "fb.com",
+        "fb.me",
+        "instagram.com",
+        "instagr.am",
+        "tiktok.com",
+        "linktr.ee",
+        "linktree.com",
+        "x.com",
+        "twitter.com",
+        "snapchat.com",
+    }
+)
+
+PLATFORM_DOMAINS: frozenset[str] = frozenset(
+    {
+        # Réservation
+        "thefork.fr",
+        "thefork.com",
+        "lafourchette.com",
+        "zenchef.com",
+        "sevenrooms.com",
+        "resy.com",
+        "opentable.fr",
+        "opentable.com",
+        "guestonline.io",
+        "guestonline.fr",
+        # Livraison et commande
+        "ubereats.com",
+        "deliveroo.fr",
+        "deliveroo.com",
+        "just-eat.fr",
+        "justeat.com",
+        "just-eat.com",
+        "sumupstore.com",
+        "order.online",
+        # Annuaires et avis
+        "tripadvisor.fr",
+        "tripadvisor.com",
+        "yelp.fr",
+        "yelp.com",
+        "pagesjaunes.fr",
+        # Pages Google
+        "business.site",
+        "sites.google.com",
+        "g.page",
+        "goo.gl",
+        "google.com",
+    }
+)
